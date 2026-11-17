@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.yagmurdlr.motioniq.pose.fakeSquatPose
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
 
@@ -89,6 +90,7 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
 
             if (hasCameraPermission) {
                 CameraPreview(modifier = Modifier.fillMaxSize())
+                SkeletonOverlay(pose = fakeSquatPose, modifier = Modifier.fillMaxSize())
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
