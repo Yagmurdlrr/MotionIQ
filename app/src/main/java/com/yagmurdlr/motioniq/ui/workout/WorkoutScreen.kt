@@ -1,5 +1,9 @@
 package com.yagmurdlr.motioniq.ui.workout
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,12 +16,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
 
@@ -26,20 +39,37 @@ private val TextMuted = Color(0xFFA3A8C3)
 
 @Composable
 fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
-    // Gelen id'ye ("squat") bakıp egzersizin adını buluyoruz
-    val exerciseName = exercises.find {
-        it.id == exerciseId
-    }?.name ?: "Egzersiz"
+    val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
+    val context = LocalContext.current // YENİ
+
+
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasCameraPermission = granted
+    }
+
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission) {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(CameraDark)
-            .systemBarsPadding() // saat/pil çubuğunun altında kalmasın
+            .systemBarsPadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Üst çubuk: geri butonu + egzersiz adı
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = Color.White)
@@ -47,25 +77,42 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
             Text(exerciseName, color = Color.White, style = MaterialTheme.typography.titleMedium)
         }
 
-        // Kamera alanı: şimdilik yer tutucu. weight(1f) = kalan bütün yüksekliği kapla
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(PanelDark, RoundedCornerShape(20.dp)),
+                .clip(RoundedCornerShape(20.dp)) // YENİ: kamera görüntüsünün köşeleri de yuvarlak olsun
+                .background(PanelDark),
             contentAlignment = Alignment.Center
         ) {
-            Text("Kamera görüntüsü burada olacak", color = TextMuted)
+
+            if (hasCameraPermission) {
+                CameraPreview(modifier = Modifier.fillMaxSize())
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(24.dp)
+                ) {
+                    Text(
+                        "Hareketlerini analiz edebilmek için kamera iznine ihtiyacımız var.",
+                        color = TextMuted,
+                        textAlign = TextAlign.Center
+                    )
+                    Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                        Text("Kameraya izin ver")
+                    }
+                }
+            }
         }
 
-        // İstatistik kutuları
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             WorkoutStat(label = "Tekrar", value = "0", modifier = Modifier.weight(1f))
             WorkoutStat(label = "Diz açısı", value = "—", modifier = Modifier.weight(1f))
             WorkoutStat(label = "Süre", value = "0:00", modifier = Modifier.weight(1f))
         }
 
-        // Bitir butonu: şimdilik sadece geri dönüyor
         Button(
             onClick = onBack,
             modifier = Modifier
