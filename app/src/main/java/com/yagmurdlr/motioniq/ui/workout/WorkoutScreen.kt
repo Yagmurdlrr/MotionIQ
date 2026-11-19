@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,8 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.yagmurdlr.motioniq.pose.fakeSquatPose
+import com.yagmurdlr.motioniq.pose.kneeAngle
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
+import kotlin.math.roundToInt
 
 private val PanelDark = Color(0xFF1A1E33)
 private val TextMuted = Color(0xFFA3A8C3)
@@ -78,6 +82,12 @@ fun WorkoutScreen(
         }
     }
 
+    var cameraAspectRatio by remember {//kutunun oranını tutar başka telefonlar değişimi
+        mutableFloatStateOf(1f)
+    }
+
+    val currentKneeAngle = kneeAngle(fakeSquatPose, cameraAspectRatio)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +116,10 @@ fun WorkoutScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .clip(RoundedCornerShape(20.dp))
-                .background(PanelDark),
+                .background(PanelDark)
+                .onSizeChanged { size ->
+                    cameraAspectRatio = size.width.toFloat() / size.height//her telefon oranına göre hesaplama
+                },
             contentAlignment = Alignment.Center
         ) {
 
@@ -150,7 +163,7 @@ fun WorkoutScreen(
             )
             WorkoutStat(
                 label = "Diz açısı",
-                value = "—",
+                value = "${currentKneeAngle.roundToInt()}°",
                 modifier = Modifier.weight(1f)
             )
             WorkoutStat(
