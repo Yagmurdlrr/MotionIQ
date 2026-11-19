@@ -8,12 +8,13 @@ import com.yagmurdlr.motioniq.ui.workout.WorkoutScreen
 
 @Composable
 fun AppNavigation() {
-    // Şoför: ekranlar arasında gidip gelmeyi o yönetiyor
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "main") {
+    NavHost(
+        navController = navController,
+        startDestination = "main"
+    ) {
 
-        // 1. durak: alt menülü ana kısım
         composable("main") {
             MotionIQApp(
                 onStartWorkout = { exerciseId ->
@@ -22,12 +23,13 @@ fun AppNavigation() {
             )
         }
 
-        // 2. durak: antrenman ekranı. {exerciseId} = adresin içindeki değişken kısım
         composable("workout/{exerciseId}") { backStackEntry ->
             val exerciseId = backStackEntry.arguments?.getString("exerciseId") ?: "squat"
             WorkoutScreen(
                 exerciseId = exerciseId,
-                onBack = { navController.popBackStack() } // bir önceki ekrana dön
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
     }

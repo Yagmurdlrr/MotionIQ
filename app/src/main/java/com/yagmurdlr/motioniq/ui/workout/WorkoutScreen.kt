@@ -5,7 +5,15 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,14 +47,21 @@ private val PanelDark = Color(0xFF1A1E33)
 private val TextMuted = Color(0xFFA3A8C3)
 
 @Composable
-fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
-    val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
-    val context = LocalContext.current // YENİ
+fun WorkoutScreen(
+    exerciseId: String,
+    onBack: () -> Unit
+) {
+    val exerciseName = exercises.find {
+        it.id == exerciseId
+    }?.name ?: "Egzersiz"
 
+    val context = LocalContext.current
 
     var hasCameraPermission by remember {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.CAMERA
+            ) ==
                     PackageManager.PERMISSION_GRANTED
         )
     }
@@ -73,24 +88,36 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = Color.White)
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Geri",
+                    tint = Color.White
+                )
             }
-            Text(exerciseName, color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text(
+                exerciseName,
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium
+            )
         }
-
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(20.dp)) // YENİ: kamera görüntüsünün köşeleri de yuvarlak olsun
+                .clip(RoundedCornerShape(20.dp))
                 .background(PanelDark),
             contentAlignment = Alignment.Center
         ) {
 
             if (hasCameraPermission) {
-                CameraPreview(modifier = Modifier.fillMaxSize())
-                SkeletonOverlay(pose = fakeSquatPose, modifier = Modifier.fillMaxSize())
+                CameraPreview(
+                    modifier = Modifier.fillMaxSize()
+                )
+                SkeletonOverlay(
+                    pose = fakeSquatPose,
+                    modifier = Modifier.fillMaxSize()
+                )
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,17 +129,35 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
                         color = TextMuted,
                         textAlign = TextAlign.Center
                     )
-                    Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                    Button(
+                        onClick = {
+                            permissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    ) {
                         Text("Kameraya izin ver")
                     }
                 }
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WorkoutStat(label = "Tekrar", value = "0", modifier = Modifier.weight(1f))
-            WorkoutStat(label = "Diz açısı", value = "—", modifier = Modifier.weight(1f))
-            WorkoutStat(label = "Süre", value = "0:00", modifier = Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            WorkoutStat(
+                label = "Tekrar",
+                value = "0",
+                modifier = Modifier.weight(1f)
+            )
+            WorkoutStat(
+                label = "Diz açısı",
+                value = "—",
+                modifier = Modifier.weight(1f)
+            )
+            WorkoutStat(
+                label = "Süre",
+                value = "0:00",
+                modifier = Modifier.weight(1f)
+            )
         }
 
         Button(
@@ -120,7 +165,9 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFEF4444)
+            )
         ) {
             Text("Seansı bitir")
         }
@@ -131,10 +178,22 @@ fun WorkoutScreen(exerciseId: String, onBack: () -> Unit) {
 fun WorkoutStat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .background(PanelDark, RoundedCornerShape(16.dp))
+            .background(
+                PanelDark,
+                RoundedCornerShape(16.dp)
+            )
             .padding(14.dp)
     ) {
-        Text(label, color = TextMuted, style = MaterialTheme.typography.bodyMedium)
-        Text(value, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+        Text(
+            label,
+            color = TextMuted,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            value,
+            color = Color.White,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
 }

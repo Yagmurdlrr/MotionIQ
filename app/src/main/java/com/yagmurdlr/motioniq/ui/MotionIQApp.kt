@@ -31,7 +31,6 @@ import com.yagmurdlr.motioniq.ui.theme.IndigoLight
 import com.yagmurdlr.motioniq.ui.theme.InkSoft
 import com.yagmurdlr.motioniq.ui.theme.Manrope
 
-// Menüdeki 4 sekme: her birinin bir yazısı ve bir ikonu var
 enum class Tab(val title: String, val icon: ImageVector) {
     HOME("Ana Sayfa", Icons.Filled.Home),
     HISTORY("Geçmiş", Icons.Filled.DateRange),
@@ -41,20 +40,31 @@ enum class Tab(val title: String, val icon: ImageVector) {
 
 @Composable
 fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
-    // STATE: "şu an hangi sekme seçili?" bilgisini hatırlıyoruz
-    var selectedTab by remember { mutableStateOf(Tab.HOME) }
+    var selectedTab by remember {
+        mutableStateOf(Tab.HOME)
+    }
 
     Scaffold(
-        // Ekranın altına menü çubuğunu yerleştir
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = selectedTab == tab,
-                        onClick = { selectedTab = tab }, // tıklanınca seçili sekmeyi değiştir
-                        icon = { Icon(tab.icon, contentDescription = tab.title) },
+                        onClick = {
+                            selectedTab = tab
+                        },
+                        icon = {
+                            Icon(
+                                tab.icon,
+                                contentDescription = tab.title
+                            )
+                        },
                         label = {
-                            Text(tab.title, fontFamily = Manrope, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                tab.title,
+                                fontFamily = Manrope,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Indigo,
@@ -69,7 +79,6 @@ fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
         }
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
-        // Seçili sekmeye göre hangi ekranın gösterileceğine karar ver
         when (selectedTab) {
             Tab.HOME -> HomeScreen(modifier, onExerciseClick = onStartWorkout)
             Tab.HISTORY -> PlaceholderScreen("Geçmiş", modifier)
@@ -79,7 +88,6 @@ fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
     }
 }
 
-// Henüz yapmadığımız ekranlar için geçici sayfa
 @Composable
 fun PlaceholderScreen(title: String, modifier: Modifier = Modifier) {
     Box(

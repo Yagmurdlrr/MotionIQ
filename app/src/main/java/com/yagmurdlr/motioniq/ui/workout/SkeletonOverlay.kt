@@ -18,7 +18,7 @@ private val JointBorder = Color(0xFF0F1222) //eklem kenarlığı
 fun SkeletonOverlay(pose: Pose, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
 
-       fun toScreen(point: Keypoint): Offset {
+        fun toScreen(point: Keypoint): Offset {
             return Offset(point.x * size.width, point.y * size.height)
         }
 
@@ -33,8 +33,16 @@ fun SkeletonOverlay(pose: Pose, modifier: Modifier = Modifier) {
         }
 
         pose.allPoints.forEach { point ->
-            drawCircle(color = JointBorder, radius = 8.dp.toPx(), center = toScreen(point))
-            drawCircle(color = JointColor, radius = 6.dp.toPx(), center = toScreen(point))
+            drawCircle(
+                color = JointBorder,
+                radius = 8.dp.toPx(),
+                center = toScreen(point)
+            )
+            drawCircle(
+                color = JointColor,
+                radius = 6.dp.toPx(),
+                center = toScreen(point)
+            )
         }
     }
 }
