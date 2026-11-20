@@ -4,6 +4,11 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +46,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.yagmurdlr.motioniq.pose.blendPoses
 import com.yagmurdlr.motioniq.pose.fakeSquatPose
+import com.yagmurdlr.motioniq.pose.fakeStandingPose
 import com.yagmurdlr.motioniq.pose.kneeAngle
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
@@ -86,7 +93,21 @@ fun WorkoutScreen(
         mutableFloatStateOf(1f)
     }
 
-    val currentKneeAngle = kneeAngle(fakeSquatPose, cameraAspectRatio)
+    val infiniteTransition = rememberInfiniteTransition(label = "squat")
+    val squatProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500),
+            repeatMode = RepeatMode.Reverse//ters yönde tekrarlama 0->1, 1->0
+        ),
+        label = "squatProgress"
+    )
+
+    val currentPose = blendPoses(fakeStandingPose, fakeSquatPose, squatProgress)
+
+    val currentKneeAngle = kneeAngle(currentPose, cameraAspectRatio)
+
 
     Column(
         modifier = Modifier
@@ -128,7 +149,7 @@ fun WorkoutScreen(
                     modifier = Modifier.fillMaxSize()
                 )
                 SkeletonOverlay(
-                    pose = fakeSquatPose,
+                    pose = currentPose,
                     modifier = Modifier.fillMaxSize()
                 )
             } else {

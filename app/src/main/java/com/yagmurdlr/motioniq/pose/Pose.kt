@@ -41,3 +41,34 @@ val fakeSquatPose = Pose(
     ankle = Keypoint(0.60f, 0.81f),
     toe = Keypoint(0.70f, 0.83f)
 )
+
+val fakeStandingPose = Pose(
+    head = Keypoint(0.52f, 0.18f),
+    shoulder = Keypoint(0.52f, 0.25f),
+    elbow = Keypoint(0.60f, 0.32f),
+    wrist = Keypoint(0.70f, 0.32f),
+    hip = Keypoint(0.52f, 0.50f),
+    knee = Keypoint(0.54f, 0.66f),
+    ankle = Keypoint(0.60f, 0.81f),
+    toe = Keypoint(0.70f, 0.83f)
+)
+
+private fun lerp(a: Keypoint, b: Keypoint, t: Float): Keypoint {
+    return Keypoint(
+        x = a.x + (b.x - a.x) * t,
+        y = a.y + (b.y - a.y) * t
+    )
+}
+
+fun blendPoses(from: Pose, to: Pose, t: Float): Pose {
+    return Pose(
+        head = lerp(from.head, to.head, t),
+        shoulder = lerp(from.shoulder, to.shoulder, t),
+        elbow = lerp(from.elbow, to.elbow, t),
+        wrist = lerp(from.wrist, to.wrist, t),
+        hip = lerp(from.hip, to.hip, t),
+        knee = lerp(from.knee, to.knee, t),
+        ankle = lerp(from.ankle, to.ankle, t),
+        toe = lerp(from.toe, to.toe, t)
+    )
+}
