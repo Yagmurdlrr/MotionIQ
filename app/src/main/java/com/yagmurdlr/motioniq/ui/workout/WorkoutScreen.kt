@@ -54,6 +54,7 @@ import com.yagmurdlr.motioniq.pose.fakeStandingPose
 import com.yagmurdlr.motioniq.pose.kneeAngle
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private val PanelDark = Color(0xFF1A1E33)
@@ -119,10 +120,21 @@ fun WorkoutScreen(
         mutableIntStateOf(0)
     }
 
+    var elapsedSeconds by remember {
+        mutableIntStateOf(0)
+    }
+
     LaunchedEffect(currentKneeAngle) {
         val repFinished = repCounter.update(currentKneeAngle)
         if (repFinished) {
             repCount = repCount + 1
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            elapsedSeconds = elapsedSeconds + 1
         }
     }
 
@@ -207,7 +219,7 @@ fun WorkoutScreen(
             )
             WorkoutStat(
                 label = "Süre",
-                value = "0:00",
+                value = formatDuration(elapsedSeconds),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -248,4 +260,10 @@ fun WorkoutStat(label: String, value: String, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.ExtraBold
         )
     }
+}
+
+fun formatDuration(totalSeconds: Int): String {
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:" + seconds.toString().padStart(2, '0')
 }
