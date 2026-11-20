@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.yagmurdlr.motioniq.pose.RepCounter
 import com.yagmurdlr.motioniq.pose.blendPoses
 import com.yagmurdlr.motioniq.pose.fakeSquatPose
 import com.yagmurdlr.motioniq.pose.fakeStandingPose
@@ -94,6 +96,7 @@ fun WorkoutScreen(
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "squat")
+
     val squatProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -107,6 +110,21 @@ fun WorkoutScreen(
     val currentPose = blendPoses(fakeStandingPose, fakeSquatPose, squatProgress)
 
     val currentKneeAngle = kneeAngle(currentPose, cameraAspectRatio)
+
+    val repCounter = remember {
+        RepCounter()
+    }
+
+    var repCount by remember {
+        mutableIntStateOf(0)
+    }
+
+    LaunchedEffect(currentKneeAngle) {
+        val repFinished = repCounter.update(currentKneeAngle)
+        if (repFinished) {
+            repCount = repCount + 1
+        }
+    }
 
 
     Column(
@@ -179,7 +197,7 @@ fun WorkoutScreen(
         ) {
             WorkoutStat(
                 label = "Tekrar",
-                value = "0",
+                value = "$repCount",
                 modifier = Modifier.weight(1f)
             )
             WorkoutStat(
