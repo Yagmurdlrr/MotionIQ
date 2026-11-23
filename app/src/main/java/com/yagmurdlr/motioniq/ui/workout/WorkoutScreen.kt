@@ -63,7 +63,8 @@ private val TextMuted = Color(0xFFA3A8C3)
 @Composable
 fun WorkoutScreen(
     exerciseId: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onFinish: (Int, Int) -> Unit
 ) {
     val exerciseName = exercises.find {
         it.id == exerciseId
@@ -225,7 +226,7 @@ fun WorkoutScreen(
         }
 
         Button(
-            onClick = onBack,
+            onClick = { onFinish(repCount, elapsedSeconds) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

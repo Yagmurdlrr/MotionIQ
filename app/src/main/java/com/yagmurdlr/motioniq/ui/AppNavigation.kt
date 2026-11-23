@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.yagmurdlr.motioniq.ui.home.exercises
+import com.yagmurdlr.motioniq.ui.summary.SummaryScreen
 import com.yagmurdlr.motioniq.ui.workout.WorkoutScreen
 
 @Composable
@@ -29,6 +31,32 @@ fun AppNavigation() {
                 exerciseId = exerciseId,
                 onBack = {
                     navController.popBackStack()
+                },
+                onFinish = { reps, seconds ->
+                    navController.navigate("summary/$exerciseId/$reps/$seconds") {
+                        popUpTo("main")   // antrenman ekranını geçmişten çıkar
+                    }
+                }
+            )
+        }
+
+        composable("summary/{exerciseId}/{reps}/{seconds}") { backStackEntry ->
+            val exerciseId = backStackEntry.arguments?.getString("exerciseId") ?: "squat"
+            val reps = backStackEntry.arguments?.getString("reps")?.toIntOrNull() ?: 0
+            val seconds = backStackEntry.arguments?.getString("seconds")?.toIntOrNull() ?: 0
+            val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
+
+            SummaryScreen(
+                exerciseName = exerciseName,
+                reps = reps,
+                durationSeconds = seconds,
+                onDone = {
+                    navController.popBackStack()
+                },
+                onAgain = {
+                    navController.navigate("workout/$exerciseId") {
+                        popUpTo("main")
+                    }
                 }
             )
         }
