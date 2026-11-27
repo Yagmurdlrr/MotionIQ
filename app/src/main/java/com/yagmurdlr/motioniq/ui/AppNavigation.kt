@@ -1,11 +1,14 @@
 package com.yagmurdlr.motioniq.ui
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.summary.SummaryScreen
+import com.yagmurdlr.motioniq.ui.summary.SummaryViewModel
+import com.yagmurdlr.motioniq.ui.summary.estimateKcal
 import com.yagmurdlr.motioniq.ui.workout.WorkoutScreen
 
 @Composable
@@ -46,16 +49,23 @@ fun AppNavigation() {
             val seconds = backStackEntry.arguments?.getString("seconds")?.toIntOrNull() ?: 0
             val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
 
+            val summaryViewModel: SummaryViewModel = viewModel()
+            val kcal = estimateKcal(seconds)
+
             SummaryScreen(
                 exerciseName = exerciseName,
                 reps = reps,
                 durationSeconds = seconds,
                 onDone = {
-                    navController.popBackStack()
+                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal) {
+                        navController.popBackStack()
+                    }
                 },
                 onAgain = {
-                    navController.navigate("workout/$exerciseId") {
-                        popUpTo("main")
+                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal) {
+                        navController.navigate("workout/$exerciseId") {
+                            popUpTo("main")
+                        }
                     }
                 }
             )

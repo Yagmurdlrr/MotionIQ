@@ -104,7 +104,7 @@ fun SummaryScreen(
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Bitir")
+            Text("Kaydet ve bitir")
         }
         OutlinedButton(
             onClick = onAgain,
