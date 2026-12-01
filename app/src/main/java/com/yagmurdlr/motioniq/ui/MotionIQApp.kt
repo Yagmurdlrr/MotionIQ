@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import com.yagmurdlr.motioniq.ui.history.HistoryScreen
 import com.yagmurdlr.motioniq.ui.home.HomeScreen
 import com.yagmurdlr.motioniq.ui.theme.Indigo
 import com.yagmurdlr.motioniq.ui.theme.IndigoLight
@@ -81,7 +82,7 @@ fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
         val modifier = Modifier.padding(innerPadding)
         when (selectedTab) {
             Tab.HOME -> HomeScreen(modifier, onExerciseClick = onStartWorkout)
-            Tab.HISTORY -> PlaceholderScreen("Geçmiş", modifier)
+            Tab.HISTORY -> HistoryScreen(modifier)
             Tab.GOALS -> PlaceholderScreen("Hedefler", modifier)
             Tab.PROFILE -> PlaceholderScreen("Profil", modifier)
         }
