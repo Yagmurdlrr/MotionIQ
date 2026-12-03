@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.yagmurdlr.motioniq.ui.history.HistoryScreen
+import com.yagmurdlr.motioniq.ui.profile.ProfileScreen
 import com.yagmurdlr.motioniq.ui.home.HomeScreen
 import com.yagmurdlr.motioniq.ui.theme.Indigo
 import com.yagmurdlr.motioniq.ui.theme.IndigoLight
@@ -84,7 +85,7 @@ fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
             Tab.HOME -> HomeScreen(modifier, onExerciseClick = onStartWorkout)
             Tab.HISTORY -> HistoryScreen(modifier)
             Tab.GOALS -> PlaceholderScreen("Hedefler", modifier)
-            Tab.PROFILE -> PlaceholderScreen("Profil", modifier)
+            Tab.PROFILE -> ProfileScreen(modifier)
         }
     }
 }
