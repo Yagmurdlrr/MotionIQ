@@ -9,4 +9,9 @@ class SessionRepository(private val sessionDao: SessionDao) {
     suspend fun saveSession(session: SessionEntity) {
         sessionDao.insert(session)
     }
+
+
+    fun sessionsSince(since: Long): Flow<List<SessionEntity>> {
+        return sessionDao.getSince(since)
+    }
 }

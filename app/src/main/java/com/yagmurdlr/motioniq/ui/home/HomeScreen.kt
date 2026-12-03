@@ -20,18 +20,19 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yagmurdlr.motioniq.ui.theme.Border
 import com.yagmurdlr.motioniq.ui.theme.Indigo
 import com.yagmurdlr.motioniq.ui.theme.IndigoLight
-import com.yagmurdlr.motioniq.ui.theme.MotionIQTheme
 
 data class Exercise(
     val id: String, val name: String, val description: String
@@ -47,8 +48,17 @@ val exercises = listOf(
 
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier, onExerciseClick: (String) -> Unit = {}
+    modifier: Modifier = Modifier,
+    onExerciseClick: (String) -> Unit = {},
+    homeViewModel: HomeViewModel = viewModel()
 ) {
+    // Bu haftanın seanslarını canlı izle
+    val weeklySessions by homeViewModel.weeklySessions.collectAsState(initial = emptyList())
+
+    val sessionCount = weeklySessions.size
+    val totalReps = weeklySessions.sumOf { it.reps }
+    val totalKcal = weeklySessions.sumOf { it.kcal }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -58,7 +68,12 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         HomeHeader(userName = "Yağmur")
-        WeeklySummaryCard(sessions = 3, reps = 96, kcal = 210, weeklyGoal = 5)
+        WeeklySummaryCard(
+            sessions = sessionCount,
+            reps = totalReps,
+            kcal = totalKcal,
+            weeklyGoal = 5
+        )
 
 
         Text(text = "Egzersiz seç", style = MaterialTheme.typography.titleMedium)
@@ -122,7 +137,7 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
             StatItem(value = "~$kcal", label = "kcal (tahmini)")
         }
         LinearProgressIndicator(
-            progress = { sessions.toFloat() / weeklyGoal },
+            progress = { (sessions.toFloat() / weeklyGoal).coerceAtMost(1f) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp),
@@ -130,7 +145,7 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
             trackColor = Color(0xFF6366F1)
         )
         Text(
-            text = "Haftalık hedef: $weeklyGoal seansın $sessions'ü tamam",
+            text = "Haftalık hedef: $sessions / $weeklyGoal seans",
             color = Color(0xFFE0E7FF),
             style = MaterialTheme.typography.bodyMedium
         )
@@ -201,12 +216,4 @@ fun TipCard() {
             .border(1.dp, Border, RoundedCornerShape(18.dp))
             .padding(16.dp)
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    MotionIQTheme {
-        HomeScreen()
-    }
 }
