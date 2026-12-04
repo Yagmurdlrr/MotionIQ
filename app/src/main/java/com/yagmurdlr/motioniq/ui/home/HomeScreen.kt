@@ -52,8 +52,12 @@ fun HomeScreen(
     onExerciseClick: (String) -> Unit = {},
     homeViewModel: HomeViewModel = viewModel()
 ) {
-    // Bu haftanın seanslarını canlı izle
+
     val weeklySessions by homeViewModel.weeklySessions.collectAsState(initial = emptyList())
+
+    val profile by homeViewModel.profile.collectAsState(initial = null)
+    val displayName = profile?.name?.takeIf { it.isNotBlank() } ?: "Sporcu"
+    val weeklyGoal = profile?.weeklyGoal ?: 5
 
     val sessionCount = weeklySessions.size
     val totalReps = weeklySessions.sumOf { it.reps }
@@ -67,12 +71,12 @@ fun HomeScreen(
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        HomeHeader(userName = "Yağmur")
+        HomeHeader(userName = displayName)
         WeeklySummaryCard(
             sessions = sessionCount,
             reps = totalReps,
             kcal = totalKcal,
-            weeklyGoal = 5
+            weeklyGoal = weeklyGoal
         )
 
 

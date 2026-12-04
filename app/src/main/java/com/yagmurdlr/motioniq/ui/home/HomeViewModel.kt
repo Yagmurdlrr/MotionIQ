@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import com.yagmurdlr.motioniq.data.MotionIQDatabase
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.data.SessionRepository
+import com.yagmurdlr.motioniq.data.UserPreferencesRepository
+import com.yagmurdlr.motioniq.data.UserProfile
 import kotlinx.coroutines.flow.Flow
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -18,6 +20,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     val weeklySessions: Flow<List<SessionEntity>> =
         repository.sessionsSince(startOfThisWeek())
+
+    val profile: Flow<UserProfile> = UserPreferencesRepository(application).profile
 }
 
 fun startOfThisWeek(): Long {

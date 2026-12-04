@@ -1,6 +1,8 @@
 package com.yagmurdlr.motioniq.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -50,12 +52,15 @@ fun AppNavigation() {
             val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
 
             val summaryViewModel: SummaryViewModel = viewModel()
-            val kcal = estimateKcal(seconds)
+
+            val profile by summaryViewModel.profile.collectAsState(initial = null)
+            val kcal = estimateKcal(seconds, weightKg = profile?.weightKg ?: 70f)
 
             SummaryScreen(
                 exerciseName = exerciseName,
                 reps = reps,
                 durationSeconds = seconds,
+                kcal = kcal,
                 onDone = {
                     summaryViewModel.saveSession(exerciseId, reps, seconds, kcal) {
                         navController.popBackStack()

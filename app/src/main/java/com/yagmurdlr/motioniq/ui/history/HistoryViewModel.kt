@@ -13,6 +13,5 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         MotionIQDatabase.getInstance(application).sessionDao()
     )
 
-    // Canlı listeyi ekrana açar
     val sessions: Flow<List<SessionEntity>> = repository.allSessions
 }

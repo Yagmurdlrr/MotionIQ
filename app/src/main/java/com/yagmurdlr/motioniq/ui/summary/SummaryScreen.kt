@@ -29,11 +29,10 @@ fun SummaryScreen(
     exerciseName: String,
     reps: Int,
     durationSeconds: Int,
+    kcal: Int,
     onDone: () -> Unit,
     onAgain: () -> Unit
 ) {
-    val estimatedKcal = estimateKcal(durationSeconds)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -86,7 +85,7 @@ fun SummaryScreen(
 
         SummaryStat(
             "Enerji (tahmini)",
-            "~$estimatedKcal kcal",
+            "~$kcal kcal",
             Modifier.fillMaxWidth()
         )
 

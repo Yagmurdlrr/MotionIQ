@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.yagmurdlr.motioniq.data.MotionIQDatabase
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.data.SessionRepository
+import com.yagmurdlr.motioniq.data.UserPreferencesRepository
+import com.yagmurdlr.motioniq.data.UserProfile
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 
@@ -14,6 +17,8 @@ class SummaryViewModel(application: Application) : AndroidViewModel(application)
     private val repository = SessionRepository(
         MotionIQDatabase.getInstance(application).sessionDao()
     )
+
+    val profile: Flow<UserProfile> = UserPreferencesRepository(application).profile
 
     fun saveSession(
         exerciseId: String,
