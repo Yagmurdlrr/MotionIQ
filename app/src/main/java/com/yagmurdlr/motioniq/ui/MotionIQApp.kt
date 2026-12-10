@@ -1,6 +1,19 @@
 package com.yagmurdlr.motioniq.ui
 
 import androidx.compose.foundation.background
+import com.yagmurdlr.motioniq.ui.theme.Ink
+import com.yagmurdlr.motioniq.ui.theme.Border
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,9 +24,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +39,6 @@ import com.yagmurdlr.motioniq.ui.history.HistoryScreen
 import com.yagmurdlr.motioniq.ui.goals.GoalsScreen
 import com.yagmurdlr.motioniq.ui.profile.ProfileScreen
 import com.yagmurdlr.motioniq.ui.home.HomeScreen
-import com.yagmurdlr.motioniq.ui.theme.Indigo
 import com.yagmurdlr.motioniq.ui.theme.IndigoLight
 import com.yagmurdlr.motioniq.ui.theme.InkSoft
 import com.yagmurdlr.motioniq.ui.theme.Manrope
@@ -48,37 +57,9 @@ fun MotionIQApp(onStartWorkout: (String) -> Unit = {}) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = {
-                            selectedTab = tab
-                        },
-                        icon = {
-                            Icon(
-                                tab.icon,
-                                contentDescription = tab.title
-                            )
-                        },
-                        label = {
-                            Text(
-                                tab.title,
-                                fontFamily = Manrope,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Indigo,
-                            selectedTextColor = Indigo,
-                            indicatorColor = IndigoLight,
-                            unselectedIconColor = InkSoft,
-                            unselectedTextColor = InkSoft
-                        )
-                    )
-                }
-            }
+            FloatingNavBar(selected = selectedTab, onSelect = { selectedTab = it })
         }
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
@@ -106,3 +87,47 @@ fun PlaceholderScreen(title: String, modifier: Modifier = Modifier) {
         )
     }
 }
+
+
+@Composable
+fun FloatingNavBar(selected: Tab, onSelect: (Tab) -> Unit) {
+    Row(
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(NavGlass)
+            .border(1.dp, Border, CircleShape)
+            .padding(6.dp)
+    ) {
+        Tab.entries.forEach { tab ->
+            val isSelected = tab == selected
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(if (isSelected) IndigoLight else Color.Transparent)
+                    .clickable { onSelect(tab) }
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    tab.icon,
+                    contentDescription = tab.title,
+                    tint = if (isSelected) Ink else InkSoft
+                )
+                Text(
+                    tab.title,
+                    fontFamily = Manrope,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
+                    color = if (isSelected) Ink else InkSoft
+                )
+            }
+        }
+    }
+}
+
+private val NavGlass = Color(0xD9161D45)
+

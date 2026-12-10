@@ -19,6 +19,9 @@ import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.Border
 import com.yagmurdlr.motioniq.ui.theme.Indigo
+import com.yagmurdlr.motioniq.ui.theme.IndigoLight
+import com.yagmurdlr.motioniq.ui.components.StatusChip
+import com.yagmurdlr.motioniq.ui.components.glass
 import com.yagmurdlr.motioniq.ui.workout.formatDuration
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -64,8 +67,7 @@ fun SessionCard(session: SessionEntity) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, shape)
-            .border(1.dp, Border, shape)
+            .glass(shape)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -80,10 +82,10 @@ fun SessionCard(session: SessionEntity) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Text(
-            formatDuration(session.durationSeconds),
-            style = MaterialTheme.typography.titleMedium,
-            color = Indigo
+        StatusChip(
+            text = formatDuration(session.durationSeconds),
+            textColor = Indigo,
+            backgroundColor = IndigoLight
         )
     }
 }

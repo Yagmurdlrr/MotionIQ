@@ -38,7 +38,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 private val dayLabels = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
-private val BarLight = Color(0xFFC7CBF7)
+private val BarLight = Color(0x40FFFFFF) // soluk cam çubuk
 
 @Composable
 fun GoalsScreen(

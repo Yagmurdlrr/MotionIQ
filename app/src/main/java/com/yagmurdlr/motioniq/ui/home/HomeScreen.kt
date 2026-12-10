@@ -1,7 +1,6 @@
 package com.yagmurdlr.motioniq.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.yagmurdlr.motioniq.ui.theme.Border
+import com.yagmurdlr.motioniq.ui.components.AccentGradient
+import com.yagmurdlr.motioniq.ui.components.StatusChip
+import com.yagmurdlr.motioniq.ui.components.glass
+import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
+import com.yagmurdlr.motioniq.ui.theme.ReliableGreenBg
+import com.yagmurdlr.motioniq.ui.theme.Surface
+import com.yagmurdlr.motioniq.ui.theme.SurfaceStrong
+import com.yagmurdlr.motioniq.ui.theme.WarningAmberBg
 import com.yagmurdlr.motioniq.ui.theme.Indigo
 import com.yagmurdlr.motioniq.ui.theme.IndigoLight
 
@@ -66,7 +72,6 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -80,7 +85,12 @@ fun HomeScreen(
         )
 
 
-        Text(text = "Egzersiz seç", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Egzersiz seç",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.titleMedium
+        )
 
         exercises.forEach { exercise ->
             ExerciseCard(
@@ -101,21 +111,27 @@ fun HomeHeader(userName: String) {
         Column {
             Text(
                 text = "Merhaba,",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = userName, style = MaterialTheme.typography.headlineMedium
+                text = userName,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineMedium
             )
         }
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .background(IndigoLight, CircleShape),
+                .size(48.dp)
+                .background(AccentGradient, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = userName.take(1), color = Indigo, fontWeight = FontWeight.Bold
+                text = userName.take(1).uppercase(),
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold
             )
         }
     }
@@ -126,71 +142,79 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Indigo, RoundedCornerShape(20.dp))
-            .padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
+            .glass()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Bu hafta", color = Color(0xFFE0E7FF)
-        )
-
         Row(
-            horizontalArrangement = Arrangement.spacedBy(24.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            StatItem(value = "$sessions", label = "seans")
-            StatItem(value = "$reps", label = "tekrar")
-            StatItem(value = "~$kcal", label = "kcal (tahmini)")
+            Text(text = "Bu hafta", style = MaterialTheme.typography.titleMedium)
+            StatusChip(
+                text = "Hedef $sessions / $weeklyGoal",
+                textColor = if (sessions >= weeklyGoal) ReliableGreen else Indigo,
+                backgroundColor = if (sessions >= weeklyGoal) ReliableGreenBg else IndigoLight
+            )
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatItem(value = "$sessions", label = "seans", modifier = Modifier.weight(1f))
+            StatItem(value = "$reps", label = "tekrar", modifier = Modifier.weight(1f))
+            StatItem(value = "~$kcal", label = "kcal", modifier = Modifier.weight(1f))
+        }
+
         LinearProgressIndicator(
             progress = { (sessions.toFloat() / weeklyGoal).coerceAtMost(1f) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp),
-            color = Color.White,
-            trackColor = Color(0xFF6366F1)
-        )
-        Text(
-            text = "Haftalık hedef: $sessions / $weeklyGoal seans",
-            color = Color(0xFFE0E7FF),
-            style = MaterialTheme.typography.bodyMedium
+                .height(8.dp)
+                .clip(CircleShape),
+            color = Indigo,
+            trackColor = SurfaceStrong
         )
     }
 }
 
 @Composable
-fun StatItem(value: String, label: String) {
-    Column {
+fun StatItem(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .background(Surface, RoundedCornerShape(16.dp))
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = value, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
         Text(
-            text = value, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold
-        )
-        Text(
-            text = label, color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodyMedium
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
 fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, Border, shape)
+            .glass()
             .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .background(IndigoLight, RoundedCornerShape(14.dp)),
+                .size(60.dp)
+                .background(AccentGradient, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = exercise.name.take(1),
-                color = Indigo,
-                fontSize = 24.sp,
+                color = Color.White,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -203,21 +227,41 @@ fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
             )
         }
         Text(
-            text = "›", fontSize = 28.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = "Başla",
+            color = Color.White,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .background(Indigo, CircleShape)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
 }
 
-
 @Composable
 fun TipCard() {
-    Text(
-        text = "İpucu: Telefonu bel hizasında, yaklaşık 2–3 m uzağa yan profilden koy. Tüm vücudun kadrajda olsun.",
-        style = MaterialTheme.typography.bodyMedium,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, Border, RoundedCornerShape(18.dp))
-            .padding(16.dp)
-    )
+            .glass()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .background(WarningAmberBg, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = "💡", fontSize = 18.sp)
+        }
+        Column {
+            Text(text = "İpucu", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "Telefonu bel hizasında, yaklaşık 2–3 m uzağa yan profilden koy. Tüm vücudun kadrajda olsun.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
