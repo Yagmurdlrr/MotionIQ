@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val MotionIQColors = darkColorScheme(
-    primary = Indigo,
-    onPrimary = Color.White,
+    primary = Primary,
+    onPrimary = OnPrimary,
     background = Background,
     onBackground = Ink,
     surface = Surface,

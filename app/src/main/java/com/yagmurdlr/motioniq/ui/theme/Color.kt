@@ -3,29 +3,33 @@ package com.yagmurdlr.motioniq.ui.theme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-val GradientTop = Color(0xFF26409A)
-val GradientMiddle = Color(0xFF111A47)
-val GradientBottom = Color(0xFF070A18)
+val GradientTop = Color(0xFF2E2600)
+val GradientBottom = Color(0xFF0D0D0F)
 
 val AppBackground = Brush.verticalGradient(
     0.0f to GradientTop,
-    0.45f to GradientMiddle,
+    0.45f to GradientBottom,
     1.0f to GradientBottom
 )
 
-val Indigo = Color(0xFF6B85FF)
-val IndigoLight = Color(0x336B85FF)
-val Ink = Color(0xFFF4F6FF)
-val InkSoft = Color(0xFFA8B0D3)
+val Primary = Color(0xFFFFD600)
+val AccentAmber = Color(0xFFF59E0B)
+val PrimarySoft = Color(0xFF2E2600)
+val OnPrimary = Color(0xFF0D0D0F)
+
+// Metin
+val Ink = Color(0xFFF4F4F5)
+val InkSoft = Color(0xFFA1A1AA)
+
 val Background = Color.Transparent
-val Surface = Color(0x1AFFFFFF)
-val SurfaceStrong = Color(0x2EFFFFFF)
-val Border = Color(0x26FFFFFF)
+val SurfaceLow = Color(0xFF141418)
+val Surface = Color(0xFF1B1B21)
+val SurfaceStrong = Color(0xFF24242C)
+val Border = Color(0xFF27272E)
 val CameraDark = Color(0xFF0F1222)
+
 
 val ReliableGreen = Color(0xFF4ADE80)
 val ReliableGreenBg = Color(0x334ADE80)
-val WarningAmber = Color(0xFFFBBF24)
-val WarningAmberBg = Color(0x33FBBF24)
-
-val AccentPurple = Color(0xFF9B7BFF)
+val Warning = Color(0xFFFB7185)
+val WarningBg = Color(0x33FB7185)

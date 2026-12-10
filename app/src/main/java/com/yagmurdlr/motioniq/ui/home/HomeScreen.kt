@@ -1,5 +1,6 @@
 package com.yagmurdlr.motioniq.ui.home
 
+import com.yagmurdlr.motioniq.ui.theme.OnPrimary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +37,8 @@ import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
 import com.yagmurdlr.motioniq.ui.theme.ReliableGreenBg
 import com.yagmurdlr.motioniq.ui.theme.Surface
 import com.yagmurdlr.motioniq.ui.theme.SurfaceStrong
-import com.yagmurdlr.motioniq.ui.theme.WarningAmberBg
-import com.yagmurdlr.motioniq.ui.theme.Indigo
-import com.yagmurdlr.motioniq.ui.theme.IndigoLight
+import com.yagmurdlr.motioniq.ui.theme.Primary
+import com.yagmurdlr.motioniq.ui.theme.PrimarySoft
 
 data class Exercise(
     val id: String, val name: String, val description: String
@@ -129,7 +129,7 @@ fun HomeHeader(userName: String) {
         ) {
             Text(
                 text = userName.take(1).uppercase(),
-                color = Color.White,
+                color = OnPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -154,8 +154,8 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
             Text(text = "Bu hafta", style = MaterialTheme.typography.titleMedium)
             StatusChip(
                 text = "Hedef $sessions / $weeklyGoal",
-                textColor = if (sessions >= weeklyGoal) ReliableGreen else Indigo,
-                backgroundColor = if (sessions >= weeklyGoal) ReliableGreenBg else IndigoLight
+                textColor = if (sessions >= weeklyGoal) ReliableGreen else Primary,
+                backgroundColor = if (sessions >= weeklyGoal) ReliableGreenBg else PrimarySoft
             )
         }
 
@@ -171,7 +171,7 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(CircleShape),
-            color = Indigo,
+            color = Primary,
             trackColor = SurfaceStrong
         )
     }
@@ -181,7 +181,7 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
 fun StatItem(value: String, label: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .background(Surface, RoundedCornerShape(16.dp))
+            .background(SurfaceStrong, RoundedCornerShape(16.dp))
             .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -213,7 +213,7 @@ fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
         ) {
             Text(
                 text = exercise.name.take(1),
-                color = Color.White,
+                color = OnPrimary,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -228,10 +228,10 @@ fun ExerciseCard(exercise: Exercise, onClick: () -> Unit) {
         }
         Text(
             text = "Başla",
-            color = Color.White,
+            color = OnPrimary,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier
-                .background(Indigo, CircleShape)
+                .background(AccentGradient, CircleShape)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
@@ -250,7 +250,7 @@ fun TipCard() {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .background(WarningAmberBg, CircleShape),
+                .background(PrimarySoft, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(text = "💡", fontSize = 18.sp)

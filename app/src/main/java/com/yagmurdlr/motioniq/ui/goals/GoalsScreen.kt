@@ -30,7 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.ui.summary.SummaryStat
 import com.yagmurdlr.motioniq.ui.theme.Border
-import com.yagmurdlr.motioniq.ui.theme.Indigo
+import com.yagmurdlr.motioniq.ui.theme.Primary
 import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
 import com.yagmurdlr.motioniq.ui.workout.formatDuration
 import java.time.Instant
@@ -38,7 +38,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 private val dayLabels = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
-private val BarLight = Color(0x40FFFFFF) // soluk cam çubuk
+private val BarLight = Color(0xFF24242C)
 
 @Composable
 fun GoalsScreen(
@@ -164,7 +164,7 @@ fun WeekChartCard(repsPerDay: IntArray, todayIndex: Int) {
                             .fillMaxWidth()
                             .height(barHeight.dp)
                             .background(
-                                if (isToday) Indigo else BarLight,
+                                if (isToday) Primary else BarLight,
                                 RoundedCornerShape(6.dp)
                             )
                     )

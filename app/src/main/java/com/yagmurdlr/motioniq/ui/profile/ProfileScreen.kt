@@ -1,5 +1,6 @@
 package com.yagmurdlr.motioniq.ui.profile
 
+import com.yagmurdlr.motioniq.ui.theme.OnPrimary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,12 +40,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yagmurdlr.motioniq.ui.components.AccentGradient
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.ui.home.exercises
-import com.yagmurdlr.motioniq.ui.theme.WarningAmberBg
 import com.yagmurdlr.motioniq.ui.components.StatusChip
 import com.yagmurdlr.motioniq.ui.components.glass
 import com.yagmurdlr.motioniq.ui.theme.Border
-import com.yagmurdlr.motioniq.ui.theme.Indigo
-import com.yagmurdlr.motioniq.ui.theme.IndigoLight
+import com.yagmurdlr.motioniq.ui.theme.Primary
+import com.yagmurdlr.motioniq.ui.theme.PrimarySoft
 import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
 import com.yagmurdlr.motioniq.ui.theme.ReliableGreenBg
 
@@ -170,12 +170,12 @@ fun ProfileScreen(
                 }
             },
             shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+            colors = ButtonDefaults.buttonColors(containerColor = Primary),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
         ) {
-            Text("Kaydet", fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Kaydet", fontWeight = FontWeight.Bold, color = OnPrimary)
         }
 
         if (savedMessage) {
@@ -209,13 +209,13 @@ fun StatsCard(sessions: List<SessionEntity>) {
     ) {
         StatRow("🏋️", ReliableGreenBg, "Toplam seans", "${sessions.size}")
         RowDivider()
-        StatRow("🔁", IndigoLight, "Toplam tekrar", "${sessions.sumOf { it.reps }}")
+        StatRow("🔁", PrimarySoft, "Toplam tekrar", "${sessions.sumOf { it.reps }}")
         RowDivider()
-        StatRow("🔥", WarningAmberBg, "Yakılan kalori", "~${sessions.sumOf { it.kcal }} kcal")
+        StatRow("🔥", PrimarySoft, "Yakılan kalori", "~${sessions.sumOf { it.kcal }} kcal")
         RowDivider()
-        StatRow("🏆", WarningAmberBg, "En iyi set", "$bestSet tekrar")
+        StatRow("🏆", PrimarySoft, "En iyi set", "$bestSet tekrar")
         RowDivider()
-        StatRow("⭐", IndigoLight, "Favori egzersiz", favoriteName)
+        StatRow("⭐", PrimarySoft, "Favori egzersiz", favoriteName)
     }
 }
 
@@ -239,7 +239,7 @@ fun StatRow(emoji: String, iconBackground: Color, title: String, value: String) 
         Text(
             title,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)   // başlık boşluğu doldursun, değer sağa yaslansın
+            modifier = Modifier.weight(1f)
         )
         Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
     }
@@ -265,14 +265,14 @@ fun ProfileHeader(displayName: String) {
         Box(
             modifier = Modifier
                 .size(92.dp)
-                .background(IndigoLight, CircleShape)
+                .background(PrimarySoft, CircleShape)
                 .padding(4.dp)
                 .background(AccentGradient, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = displayName.take(1).uppercase(),
-                color = Color.White,
+                color = OnPrimary,
                 fontSize = 38.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -285,8 +285,8 @@ fun ProfileHeader(displayName: String) {
         )
         StatusChip(
             text = "MotionIQ sporcusu",
-            textColor = Indigo,
-            backgroundColor = IndigoLight
+            textColor = Primary,
+            backgroundColor = PrimarySoft
         )
     }
 }
@@ -306,10 +306,10 @@ fun ProfileField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Indigo,
+            focusedBorderColor = Primary,
             unfocusedBorderColor = Border,
-            focusedLabelColor = Indigo,
-            cursorColor = Indigo
+            focusedLabelColor = Primary,
+            cursorColor = Primary
         ),
         modifier = Modifier.fillMaxWidth()
     )

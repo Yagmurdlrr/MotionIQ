@@ -18,8 +18,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.Border
-import com.yagmurdlr.motioniq.ui.theme.Indigo
-import com.yagmurdlr.motioniq.ui.theme.IndigoLight
+import com.yagmurdlr.motioniq.ui.theme.Primary
+import com.yagmurdlr.motioniq.ui.theme.PrimarySoft
 import com.yagmurdlr.motioniq.ui.components.StatusChip
 import com.yagmurdlr.motioniq.ui.components.glass
 import com.yagmurdlr.motioniq.ui.workout.formatDuration
@@ -84,8 +84,8 @@ fun SessionCard(session: SessionEntity) {
         }
         StatusChip(
             text = formatDuration(session.durationSeconds),
-            textColor = Indigo,
-            backgroundColor = IndigoLight
+            textColor = Primary,
+            backgroundColor = PrimarySoft
         )
     }
 }
