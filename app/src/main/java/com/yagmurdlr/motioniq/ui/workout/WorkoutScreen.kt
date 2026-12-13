@@ -1,14 +1,19 @@
 package com.yagmurdlr.motioniq.ui.workout
 
+import java.util.concurrent.Executors
+import com.yagmurdlr.motioniq.pose.toPose
+import com.yagmurdlr.motioniq.pose.PoseAnalyzer
+import com.yagmurdlr.motioniq.pose.FrameResult
+import androidx.compose.runtime.DisposableEffect
+import com.yagmurdlr.motioniq.ui.theme.WarningBg
+import com.yagmurdlr.motioniq.ui.theme.Warning
+import com.yagmurdlr.motioniq.ui.theme.ReliableGreenBg
+import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
+import androidx.compose.foundation.shape.CircleShape
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,17 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.yagmurdlr.motioniq.pose.RepCounter
-import com.yagmurdlr.motioniq.pose.blendPoses
-import com.yagmurdlr.motioniq.pose.fakeSquatPose
-import com.yagmurdlr.motioniq.pose.fakeStandingPose
+import com.yagmurdlr.motioniq.pose.Reliability
+import com.yagmurdlr.motioniq.pose.ReliableRepCounter
+import com.yagmurdlr.motioniq.pose.legConfidence
 import com.yagmurdlr.motioniq.pose.kneeAngle
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
@@ -93,28 +95,35 @@ fun WorkoutScreen(
         }
     }
 
-    var cameraAspectRatio by remember {//kutunun oranını tutar başka telefonlar değişimi
-        mutableFloatStateOf(1f)
+    var frameResult by remember { mutableStateOf<FrameResult?>(null) }
+
+    val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
+    val poseAnalyzer = remember {
+        PoseAnalyzer(context.applicationContext) { result ->
+            mainExecutor.execute { frameResult = result }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            analysisExecutor.execute { poseAnalyzer.close() }
+            analysisExecutor.shutdown()
+        }
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "squat")
-
-    val squatProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500),
-            repeatMode = RepeatMode.Reverse//ters yönde tekrarlama 0->1, 1->0
-        ),
-        label = "squatProgress"
-    )
-
-    val currentPose = blendPoses(fakeStandingPose, fakeSquatPose, squatProgress)
-
-    val currentKneeAngle = kneeAngle(currentPose, cameraAspectRatio)
+    val currentPose = frameResult?.pose?.toPose(mirror = true)
+    val imageAspect = frameResult?.imageAspect ?: 0.75f
 
     val repCounter = remember {
-        RepCounter()
+        ReliableRepCounter()
+    }
+
+    var reliability by remember {
+        mutableStateOf(Reliability.HIGH)
+    }
+
+    var displayAngle by remember {
+        mutableStateOf<Float?>(null)
     }
 
     var repCount by remember {
@@ -125,11 +134,15 @@ fun WorkoutScreen(
         mutableIntStateOf(0)
     }
 
-    LaunchedEffect(currentKneeAngle) {
-        val repFinished = repCounter.update(currentKneeAngle)
+    LaunchedEffect(frameResult) {
+        val pose = currentPose ?: return@LaunchedEffect
+        val angle = kneeAngle(pose, imageAspect)
+        val repFinished = repCounter.update(angle, legConfidence(pose))
         if (repFinished) {
             repCount = repCount + 1
         }
+        reliability = repCounter.reliability
+        displayAngle = repCounter.smoothedAngle
     }
 
     LaunchedEffect(Unit) {
@@ -138,7 +151,6 @@ fun WorkoutScreen(
             elapsedSeconds = elapsedSeconds + 1
         }
     }
-
 
     Column(
         modifier = Modifier
@@ -168,21 +180,51 @@ fun WorkoutScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .clip(RoundedCornerShape(20.dp))
-                .background(PanelDark)
-                .onSizeChanged { size ->
-                    cameraAspectRatio = size.width.toFloat() / size.height//her telefon oranına göre hesaplama
-                },
+                .background(PanelDark),
             contentAlignment = Alignment.Center
         ) {
 
             if (hasCameraPermission) {
                 CameraPreview(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    analyzer = poseAnalyzer,
+                    analysisExecutor = analysisExecutor
                 )
-                SkeletonOverlay(
-                    pose = currentPose,
-                    modifier = Modifier.fillMaxSize()
-                )
+                currentPose?.takeIf { pose -> pose.allPoints.map { it.score }.average() >= 0.3 }?.let { pose ->
+                    SkeletonOverlay(
+                        pose = pose,
+                        modifier = Modifier.fillMaxSize(),
+                        imageAspect = imageAspect
+                    )
+                }
+                val result = frameResult
+                if (result == null) {
+                    Text(
+                        "Yapay zekâ hazırlanıyor…",
+                        color = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .background(Color(0x99000000), CircleShape)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                } else {
+                    ReliabilityBadge(
+                        reliability = reliability,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(12.dp)
+                    )
+                    Text(
+                        "${result.fps.roundToInt()} FPS",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(12.dp)
+                            .background(Color(0x99000000), CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -215,7 +257,7 @@ fun WorkoutScreen(
             )
             WorkoutStat(
                 label = "Diz açısı",
-                value = "${currentKneeAngle.roundToInt()}°",
+                value = displayAngle?.let { "${it.roundToInt()}°" } ?: "–",
                 modifier = Modifier.weight(1f)
             )
             WorkoutStat(
@@ -267,4 +309,22 @@ fun formatDuration(totalSeconds: Int): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "$minutes:" + seconds.toString().padStart(2, '0')
+}
+
+@Composable
+fun ReliabilityBadge(reliability: Reliability, modifier: Modifier = Modifier) {
+    val (text, textColor, bgColor) = when (reliability) {
+        Reliability.HIGH -> Triple("● Güven yüksek", ReliableGreen, ReliableGreenBg)
+        Reliability.LOW -> Triple("⚠ Seni net göremiyorum, tüm vücudun kadrajda olsun", Warning, WarningBg)
+    }
+    Text(
+        text = text,
+        color = textColor,
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .background(bgColor, CircleShape)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    )
 }

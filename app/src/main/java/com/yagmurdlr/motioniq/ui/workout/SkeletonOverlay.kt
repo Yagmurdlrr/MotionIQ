@@ -15,11 +15,25 @@ private val JointColor = Color.White        //eklem noktası
 private val JointBorder = Color(0xFF0F1222) //eklem kenarlığı
 
 @Composable
-fun SkeletonOverlay(pose: Pose, modifier: Modifier = Modifier) {
+fun SkeletonOverlay(pose: Pose, modifier: Modifier = Modifier, imageAspect: Float? = null) {
     Canvas(modifier = modifier) {
 
         fun toScreen(point: Keypoint): Offset {
-            return Offset(point.x * size.width, point.y * size.height)
+            if (imageAspect == null) {
+                return Offset(point.x * size.width, point.y * size.height)
+            }
+            val imgW: Float
+            val imgH: Float
+            if (size.width / size.height > imageAspect) {
+                imgW = size.width
+                imgH = size.width / imageAspect
+            } else {
+                imgH = size.height
+                imgW = size.height * imageAspect
+            }
+            val offsetX = (size.width - imgW) / 2f
+            val offsetY = (size.height - imgH) / 2f
+            return Offset(offsetX + point.x * imgW, offsetY + point.y * imgH)
         }
 
         pose.bones.forEach { bone ->
