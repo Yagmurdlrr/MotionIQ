@@ -95,6 +95,8 @@ fun SummaryScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        FoodComparisonCard(kcal = kcal)
+
         Spacer(modifier = Modifier.weight(1f))
 
         Button(
