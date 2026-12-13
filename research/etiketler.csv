@@ -1,2 +1,9 @@
-dosya,egzersiz,gercek_tekrar,mesafe,isik,kadraj,not
-squat_01.mov,squat,12,orta,aydinlik,tam,örnek satır: kendi videolarına göre değiştir
+dosya,kisi,egzersiz,gercek_tekrar,yarim_tekrar,aci,mesafe,isik,kadraj,not
+k1_squat_yan_01.mov,k1,squat,13,0,yan,orta,aydinlik,tam,IMG_3740
+k2_squat_yan_01.mov,k2,squat,10,3,yan,orta,aydinlik,tam,IMG_3741; 3 yarım tekrar sayılmamalı; arka planda başka kişiler var
+k1_lunge_yan_01.mov,k1,lunge,7,0,yan,orta,aydinlik,tam,IMG_3772; 4K 60fps -> 1080p 30fps'ye küçültülecek
+k2_lunge_yan_01.mov,k2,lunge,7,0,yan,orta,aydinlik,tam,IMG_3773; video bir lunge ortasında başlıyor (t=0) - sayılmamalı; bazı tekrarlarda hafif kameraya dönüyor; arka planda kişiler var
+k1_squat_capraz_01.mov,k1,squat,13,0,capraz,orta,aydinlik,tam,IMG_5812; alçak kamera (yere yakın); ~30-34 sn arası ayakta bekleme var
+k2_squat_capraz_01.mov,k2,squat,10,3,capraz,orta,aydinlik,tam,IMG_5813; alçak kamera; 3 yarım tekrar sayılmamalı
+k1_lunge_uzak_01.mov,k1,lunge,,0,yan,uzak,aydinlik,tam,IMG_3745; yürüyerek lunge; telefon yatay; kişi küçük; TEKRAR SAYISI GİRİLECEK
+k2_lunge_uzak_01.mov,k2,lunge,,0,yan,uzak,aydinlik,tam,IMG_3746; yürüyerek lunge; telefon yatay; kişi küçük; TEKRAR SAYISI GİRİLECEK

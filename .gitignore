@@ -16,3 +16,7 @@ local.properties
 
 # Ham videolar GitHub'a yüklenmez (büyük ve kişisel)
 research/videolar/
+
+# Videolardan çıkarılan iskelet verileri (kişisel veri, yeniden üretilebilir)
+research/keypoints/
+__pycache__/
