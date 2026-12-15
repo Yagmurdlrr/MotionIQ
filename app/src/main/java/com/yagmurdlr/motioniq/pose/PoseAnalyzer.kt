@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Matrix
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import androidx.camera.lifecycle.ProcessCameraProvider
 
 data class FrameResult(val pose: PoseResult, val imageAspect: Float, val fps: Float)
 
@@ -13,14 +14,25 @@ class PoseAnalyzer(
     private val onResult: (FrameResult) -> Unit
 ) : ImageAnalysis.Analyzer {
 
-    private var estimator: PoseEstimator? = null
+    private var started = false
 
     private var lastTime = 0L
     private var fps = 0f
 
+    @Volatile
+    var paused = false
+
     override fun analyze(image: ImageProxy) {
+        if (paused) {
+            image.close()
+            return
+        }
         try {
-            val est = estimator ?: PoseEstimator(context).also { estimator = it }
+            val est = PoseModel.get(context)
+            if (!started) {
+                est.reset()
+                started = true
+            }
             val frame = image.toUprightBitmap()
             val result = est.estimate(frame)
 
@@ -38,8 +50,23 @@ class PoseAnalyzer(
     }
 
     fun close() {
-        estimator?.close()
-        estimator = null
+        paused = true
+    }
+}
+
+object PoseModel {
+    @Volatile
+    private var instance: PoseEstimator? = null
+
+    fun get(context: Context): PoseEstimator =
+        instance ?: synchronized(this) {
+            instance ?: PoseEstimator(context.applicationContext).also { instance = it }
+        }
+
+    fun preload(context: Context) {
+        val app = context.applicationContext
+        Thread { get(app) }.start()
+        ProcessCameraProvider.getInstance(app)
     }
 }
 

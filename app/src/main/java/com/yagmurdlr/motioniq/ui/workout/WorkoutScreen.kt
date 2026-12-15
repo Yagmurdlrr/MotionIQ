@@ -161,7 +161,10 @@ fun WorkoutScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = {
+                poseAnalyzer.paused = true
+                onBack()
+            }) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Geri",
@@ -268,7 +271,10 @@ fun WorkoutScreen(
         }
 
         Button(
-            onClick = { onFinish(repCount, elapsedSeconds) },
+            onClick = {
+                poseAnalyzer.paused = true
+                onFinish(repCount, elapsedSeconds)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
