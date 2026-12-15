@@ -40,6 +40,12 @@ class PoseEstimator(context: Context) : AutoCloseable {
         inputName = session.inputNames.first()
     }
 
+    @Synchronized
+    fun reset() {
+        box = null
+    }
+
+    @Synchronized
     fun estimate(frame: Bitmap): PoseResult {
         val w = frame.width.toFloat()
         val h = frame.height.toFloat()
