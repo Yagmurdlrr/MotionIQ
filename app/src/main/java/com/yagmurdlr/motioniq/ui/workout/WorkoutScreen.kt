@@ -52,8 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.yagmurdlr.motioniq.pose.Reliability
 import com.yagmurdlr.motioniq.pose.ReliableRepCounter
-import com.yagmurdlr.motioniq.pose.legConfidence
-import com.yagmurdlr.motioniq.pose.kneeAngle
+import com.yagmurdlr.motioniq.pose.configFor
+import com.yagmurdlr.motioniq.pose.jointAngle
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
 import kotlinx.coroutines.delay
@@ -68,6 +68,8 @@ fun WorkoutScreen(
     onBack: () -> Unit,
     onFinish: (Int, Int) -> Unit
 ) {
+    val exerciseConfig = remember(exerciseId) { configFor(exerciseId) }
+
     val exerciseName = exercises.find {
         it.id == exerciseId
     }?.name ?: "Egzersiz"
@@ -115,7 +117,7 @@ fun WorkoutScreen(
     val imageAspect = frameResult?.imageAspect ?: 0.75f
 
     val repCounter = remember {
-        ReliableRepCounter()
+        exerciseConfig.newCounter()
     }
 
     var reliability by remember {
@@ -135,14 +137,14 @@ fun WorkoutScreen(
     }
 
     LaunchedEffect(frameResult) {
-        val pose = currentPose ?: return@LaunchedEffect
-        val angle = kneeAngle(pose, imageAspect)
-        val repFinished = repCounter.update(angle, legConfidence(pose))
+        val result = frameResult ?: return@LaunchedEffect
+        val (angle, confidence) = result.pose.jointAngle(exerciseConfig.joint, imageAspect)
+        val repFinished = repCounter.update(exerciseConfig.toCounterAngle(angle), confidence)
         if (repFinished) {
             repCount = repCount + 1
         }
         reliability = repCounter.reliability
-        displayAngle = repCounter.smoothedAngle
+        displayAngle = repCounter.smoothedAngle?.let { exerciseConfig.fromCounterAngle(it) }
     }
 
     LaunchedEffect(Unit) {
@@ -259,7 +261,7 @@ fun WorkoutScreen(
                 modifier = Modifier.weight(1f)
             )
             WorkoutStat(
-                label = "Diz açısı",
+                label = exerciseConfig.joint.label,
                 value = displayAngle?.let { "${it.roundToInt()}°" } ?: "–",
                 modifier = Modifier.weight(1f)
             )
