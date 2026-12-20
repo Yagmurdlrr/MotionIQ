@@ -2,6 +2,7 @@ package com.yagmurdlr.motioniq.ui.home
 
 import com.yagmurdlr.motioniq.ui.theme.OnPrimary
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +57,9 @@ val exercises = listOf(
     )
 )
 
+fun exerciseDisplayName(id: String): String =
+    exercises.find { it.id == id }?.name ?: id
+
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -68,6 +76,8 @@ fun HomeScreen(
     val sessionCount = weeklySessions.size
     val totalReps = weeklySessions.sumOf { it.reps }
     val totalKcal = weeklySessions.sumOf { it.kcal }
+
+    var showManualDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -97,7 +107,31 @@ fun HomeScreen(
                 exercise = exercise, onClick = { onExerciseClick(exercise.id) })
         }
 
+        Text(
+            text = "+ Manuel seans ekle",
+            color = Primary,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .glass()
+                .border(1.5.dp, Primary, RoundedCornerShape(24.dp))
+                .clickable { showManualDialog = true }
+                .padding(16.dp)
+        )
+
         TipCard()
+    }
+
+    if (showManualDialog) {
+        ManualSessionDialog(
+            onDismiss = { showManualDialog = false },
+            onSave = { exerciseId, reps, minutes ->
+                homeViewModel.addManualSession(exerciseId, reps, minutes, profile?.weightKg ?: 70f)
+                showManualDialog = false
+            }
+        )
     }
 }
 
@@ -153,7 +187,7 @@ fun WeeklySummaryCard(sessions: Int, reps: Int, kcal: Int, weeklyGoal: Int) {
         ) {
             Text(text = "Bu hafta", style = MaterialTheme.typography.titleMedium)
             StatusChip(
-                text = "Hedef $sessions / $weeklyGoal",
+                text = if (sessions >= weeklyGoal) "Hedef tamam ✓" else "Hedef $sessions / $weeklyGoal",
                 textColor = if (sessions >= weeklyGoal) ReliableGreen else Primary,
                 backgroundColor = if (sessions >= weeklyGoal) ReliableGreenBg else PrimarySoft
             )

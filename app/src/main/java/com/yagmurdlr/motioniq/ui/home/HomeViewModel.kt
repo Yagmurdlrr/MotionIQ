@@ -2,12 +2,15 @@ package com.yagmurdlr.motioniq.ui.home
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.yagmurdlr.motioniq.data.MotionIQDatabase
 import com.yagmurdlr.motioniq.data.SessionEntity
 import com.yagmurdlr.motioniq.data.SessionRepository
 import com.yagmurdlr.motioniq.data.UserPreferencesRepository
 import com.yagmurdlr.motioniq.data.UserProfile
+import com.yagmurdlr.motioniq.ui.summary.estimateKcal
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -22,6 +25,22 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         repository.sessionsSince(startOfThisWeek())
 
     val profile: Flow<UserProfile> = UserPreferencesRepository(application).profile
+
+    fun addManualSession(exerciseId: String, reps: Int, minutes: Int, weightKg: Float) {
+        val seconds = minutes * 60
+        viewModelScope.launch {
+            repository.saveSession(
+                SessionEntity(
+                    exerciseId = exerciseId,
+                    reps = reps,
+                    durationSeconds = seconds,
+                    kcal = estimateKcal(seconds, weightKg),
+                    timestamp = System.currentTimeMillis(),
+                    isManual = true
+                )
+            )
+        }
+    }
 }
 
 fun startOfThisWeek(): Long {

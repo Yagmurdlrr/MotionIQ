@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yagmurdlr.motioniq.ui.components.AccentGradient
 import com.yagmurdlr.motioniq.data.SessionEntity
-import com.yagmurdlr.motioniq.ui.home.exercises
+import com.yagmurdlr.motioniq.ui.home.exerciseDisplayName
 import com.yagmurdlr.motioniq.ui.components.StatusChip
 import com.yagmurdlr.motioniq.ui.components.glass
 import com.yagmurdlr.motioniq.ui.theme.Border
@@ -199,7 +199,7 @@ fun StatsCard(sessions: List<SessionEntity>) {
         .eachCount()
         .maxByOrNull { it.value }
         ?.key
-    val favoriteName = exercises.find { it.id == favoriteId }?.name ?: "—"
+    val favoriteName = favoriteId?.let { exerciseDisplayName(it) } ?: "—"
 
     Column(
         modifier = Modifier

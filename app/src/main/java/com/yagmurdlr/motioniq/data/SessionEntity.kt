@@ -1,5 +1,6 @@
 package com.yagmurdlr.motioniq.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -11,5 +12,7 @@ data class SessionEntity(
     val reps: Int,
     val durationSeconds: Int,
     val kcal: Int,
-    val timestamp: Long
+    val timestamp: Long,
+    @ColumnInfo(defaultValue = "0")
+    val isManual: Boolean = false
 )
