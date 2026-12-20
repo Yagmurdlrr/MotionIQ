@@ -3,11 +3,20 @@ package com.yagmurdlr.motioniq.pose
 import kotlin.math.abs
 import kotlin.math.atan2
 
-enum class Joint(val label: String, val left: Triple<Int, Int, Int>, val right: Triple<Int, Int, Int>) {
+enum class Measure { ANGLE, DEPTH }
+
+enum class Joint(
+    val label: String,
+    val left: Triple<Int, Int, Int>,
+    val right: Triple<Int, Int, Int>,
+    val measure: Measure = Measure.ANGLE,
+    val unit: String = "°"
+) {
     KNEE("Diz açısı", Triple(11, 13, 15), Triple(12, 14, 16)),
     HIP("Kalça açısı", Triple(5, 11, 13), Triple(6, 12, 14)),
     ELBOW("Dirsek açısı", Triple(5, 7, 9), Triple(6, 8, 10)),
-    SHOULDER("Omuz açısı", Triple(11, 5, 7), Triple(12, 6, 8))
+    SHOULDER("Omuz açısı", Triple(11, 5, 7), Triple(12, 6, 8)),
+    THIGH_DEPTH("Derinlik", Triple(11, 13, 15), Triple(12, 14, 16), Measure.DEPTH, "")
 }
 
 data class ExerciseConfig(
@@ -26,8 +35,8 @@ data class ExerciseConfig(
 }
 
 val exerciseConfigs = listOf(
-    ExerciseConfig("squat", Joint.KNEE, downThreshold = 100f, upThreshold = 160f),
-    ExerciseConfig("lunge", Joint.KNEE, downThreshold = 100f, upThreshold = 160f)
+    ExerciseConfig("squat", Joint.THIGH_DEPTH, downThreshold = 60f, upThreshold = 85f),
+    ExerciseConfig("lunge", Joint.THIGH_DEPTH, downThreshold = 60f, upThreshold = 85f)
 )
 
 fun configFor(exerciseId: String): ExerciseConfig =
@@ -39,6 +48,9 @@ fun PoseResult.jointAngle(joint: Joint, imageAspect: Float, minConfidence: Float
         val b = keypoints[t.second]
         val c = keypoints[t.third]
         val conf = minOf(a.score, b.score, c.score)
+        if (joint.measure == Measure.DEPTH) {
+            return (b.y - a.y) / maxOf(c.y - b.y, 0.001f) * 100f to conf
+        }
         val d1 = atan2(a.y - b.y, (a.x - b.x) * imageAspect)
         val d2 = atan2(c.y - b.y, (c.x - b.x) * imageAspect)
         var deg = abs(Math.toDegrees((d1 - d2).toDouble()).toFloat())

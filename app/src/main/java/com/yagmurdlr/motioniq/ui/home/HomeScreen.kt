@@ -46,9 +46,9 @@ data class Exercise(
 
 val exercises = listOf(
     Exercise(
-        id = "squat", name = "Squat", description = "Diz ve kalça açısı · yan profil"
+        id = "squat", name = "Squat", description = "Kalça derinliği · yandan veya önden"
     ), Exercise(
-        id = "lunge", name = "Lunge", description = "Ön diz açısı · yan profil"
+        id = "lunge", name = "Lunge", description = "Kalça derinliği · yandan veya önden"
     )
 )
 
@@ -258,7 +258,7 @@ fun TipCard() {
         Column {
             Text(text = "İpucu", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Telefonu bel hizasında, yaklaşık 2–3 m uzağa yan profilden koy. Tüm vücudun kadrajda olsun.",
+                text = "Telefonu bel hizasında, yaklaşık 2–3 m uzağa yandan ya da önden koy. Tüm vücudun kadrajda olsun.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
