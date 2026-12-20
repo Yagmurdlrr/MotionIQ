@@ -1,5 +1,9 @@
 package com.yagmurdlr.motioniq.ui.profile
 
+import androidx.compose.material3.FilterChip
+import com.yagmurdlr.motioniq.data.UserProfile
+import com.yagmurdlr.motioniq.ui.summary.bodyMassIndex
+import com.yagmurdlr.motioniq.ui.summary.bmiCategory
 import com.yagmurdlr.motioniq.ui.theme.OnPrimary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +63,9 @@ fun ProfileScreen(
     var name by remember { mutableStateOf("") }
     var weightText by remember { mutableStateOf("") }
     var goalText by remember { mutableStateOf("") }
+    var heightText by remember { mutableStateOf("") }
+    var ageText by remember { mutableStateOf("") }
+    var sex by remember { mutableStateOf<String?>(null) }
 
     var loaded by remember { mutableStateOf(false) }
 
@@ -71,6 +78,9 @@ fun ProfileScreen(
             name = p.name
             weightText = formatWeight(p.weightKg)
             goalText = p.weeklyGoal.toString()
+            heightText = p.heightCm?.let { formatWeight(it) } ?: ""
+            ageText = p.age?.toString() ?: ""
+            sex = p.sex
             loaded = true
         }
     }
@@ -92,6 +102,10 @@ fun ProfileScreen(
             style = MaterialTheme.typography.titleMedium
         )
         StatsCard(sessions = sessions)
+
+        profile?.let { p -> bodyMassIndex(p) }?.let { bmi ->
+            BmiCard(bmi)
+        }
 
         Text(
             "Bilgilerim",
@@ -120,6 +134,38 @@ fun ProfileScreen(
                 keyboardType = KeyboardType.Decimal
             )
             ProfileField(
+                value = heightText,
+                onValueChange = { heightText = it; savedMessage = false },
+                label = "Boyun (cm) · isteğe bağlı",
+                keyboardType = KeyboardType.Decimal
+            )
+            ProfileField(
+                value = ageText,
+                onValueChange = { ageText = it.filter(Char::isDigit).take(3); savedMessage = false },
+                label = "Yaşın · isteğe bağlı",
+                keyboardType = KeyboardType.Number
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Cinsiyet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                listOf("female" to "Kadın", "male" to "Erkek").forEach { (value, label) ->
+                    FilterChip(
+                        selected = sex == value,
+                        onClick = {
+                            sex = if (sex == value) null else value
+                            savedMessage = false
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            ProfileField(
                 value = goalText,
                 onValueChange = { goalText = it; savedMessage = false },
                 label = "Haftalık hedef (seans)",
@@ -144,7 +190,7 @@ fun ProfileScreen(
                 Text("🔒", fontSize = 18.sp)
             }
             Text(
-                "Kilo sadece kalori tahmini için kullanılır. Bilgilerin yalnızca bu telefonda saklanır.",
+                "Kilo, boy, yaş ve cinsiyet sadece kalori tahmini ve VKİ için kullanılır. Bilgilerin yalnızca bu telefonda saklanır.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -157,14 +203,28 @@ fun ProfileScreen(
             onClick = {
                 val weight = weightText.replace(',', '.').toFloatOrNull()
                 val goal = goalText.toIntOrNull()
+                val height = heightText.replace(',', '.').toFloatOrNull()
+                val age = ageText.toIntOrNull()
 
                 if (weight == null || weight < 30f || weight > 250f) {
                     errorMessage = "Kilo 30 ile 250 arasında olmalı."
+                } else if (heightText.isNotBlank() && (height == null || height < 100f || height > 230f)) {
+                    errorMessage = "Boy 100 ile 230 cm arasında olmalı."
+                } else if (ageText.isNotBlank() && (age == null || age < 13 || age > 100)) {
+                    errorMessage = "Yaş 13 ile 100 arasında olmalı."
                 } else if (goal == null || goal < 1 || goal > 14) {
                     errorMessage = "Haftalık hedef 1 ile 14 arasında olmalı."
                 } else {
                     errorMessage = null
-                    profileViewModel.saveProfile(name.trim(), weight, goal) {
+                    val newProfile = UserProfile(
+                        name = name.trim(),
+                        weightKg = weight,
+                        weeklyGoal = goal,
+                        heightCm = height,
+                        age = age,
+                        sex = sex
+                    )
+                    profileViewModel.saveProfile(newProfile) {
                         savedMessage = true
                     }
                 }
@@ -285,6 +345,41 @@ fun ProfileHeader(displayName: String) {
         )
         StatusChip(
             text = "MotionIQ sporcusu",
+            textColor = Primary,
+            backgroundColor = PrimarySoft
+        )
+    }
+}
+
+@Composable
+fun BmiCard(bmi: Float) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glass()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "Vücut kitle indeksi (VKİ)",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                String.format(java.util.Locale.forLanguageTag("tr-TR"), "%.1f", bmi),
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+                "VKİ genel bir göstergedir; kas oranı gibi farkları hesaba katmaz.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        StatusChip(
+            text = bmiCategory(bmi),
             textColor = Primary,
             backgroundColor = PrimarySoft
         )

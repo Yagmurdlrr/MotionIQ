@@ -33,13 +33,13 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         val unchanged = exerciseId == original.exerciseId && reps == original.reps && seconds == original.durationSeconds
         if (unchanged) return
         viewModelScope.launch {
-            val weight = preferences.profile.first().weightKg
+            val profile = preferences.profile.first()
             repository.updateSession(
                 original.copy(
                     exerciseId = exerciseId,
                     reps = reps,
                     durationSeconds = seconds,
-                    kcal = estimateKcal(seconds, weight),
+                    kcal = estimateKcal(seconds, profile, exerciseId),
                     isManual = true
                 )
             )

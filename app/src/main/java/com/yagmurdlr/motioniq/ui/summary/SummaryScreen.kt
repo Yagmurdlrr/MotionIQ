@@ -145,8 +145,3 @@ fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier, val
         Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
     }
 }
-
-fun estimateKcal(durationSeconds: Int, weightKg: Float = 70f, met: Float = 5f): Int {
-    val hours = durationSeconds / 3600f
-    return (met * weightKg * hours).roundToInt()
-}

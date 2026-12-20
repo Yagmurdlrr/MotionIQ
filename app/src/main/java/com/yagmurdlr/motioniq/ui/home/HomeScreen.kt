@@ -128,7 +128,7 @@ fun HomeScreen(
         ManualSessionDialog(
             onDismiss = { showManualDialog = false },
             onSave = { exerciseId, reps, minutes ->
-                homeViewModel.addManualSession(exerciseId, reps, minutes, profile?.weightKg ?: 70f)
+                homeViewModel.addManualSession(exerciseId, reps, minutes, profile)
                 showManualDialog = false
             }
         )

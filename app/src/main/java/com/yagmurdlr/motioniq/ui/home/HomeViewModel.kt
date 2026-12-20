@@ -26,7 +26,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     val profile: Flow<UserProfile> = UserPreferencesRepository(application).profile
 
-    fun addManualSession(exerciseId: String, reps: Int, minutes: Int, weightKg: Float) {
+    fun addManualSession(exerciseId: String, reps: Int, minutes: Int, profile: UserProfile?) {
         val seconds = minutes * 60
         viewModelScope.launch {
             repository.saveSession(
@@ -34,7 +34,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     exerciseId = exerciseId,
                     reps = reps,
                     durationSeconds = seconds,
-                    kcal = estimateKcal(seconds, weightKg),
+                    kcal = estimateKcal(seconds, profile, exerciseId),
                     timestamp = System.currentTimeMillis(),
                     isManual = true
                 )

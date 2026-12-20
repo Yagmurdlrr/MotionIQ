@@ -22,9 +22,9 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     val profile: Flow<UserProfile> = repository.profile
 
-    fun saveProfile(name: String, weightKg: Float, weeklyGoal: Int, onSaved: () -> Unit) {
+    fun saveProfile(profile: UserProfile, onSaved: () -> Unit) {
         viewModelScope.launch {
-            repository.saveProfile(UserProfile(name, weightKg, weeklyGoal))
+            repository.saveProfile(profile)
             onSaved()
         }
     }
