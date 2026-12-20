@@ -33,6 +33,8 @@ val foods = listOf(
 )
 
 fun foodComparison(kcal: Int): Pair<String, String> {
+    if (kcal <= 0) return "🙂" to "Bu sette tekrar sayılmadı. Bir sonraki sette görüşürüz!"
+
     val food = foods.firstOrNull { it.kcal / 2 <= kcal }
         ?: return "💪" to "Küçük bir başlangıç! Her tekrar sayılır."
 

@@ -61,7 +61,7 @@ fun AppNavigation() {
             val summaryViewModel: SummaryViewModel = viewModel()
 
             val profile by summaryViewModel.profile.collectAsState(initial = null)
-            val kcal = estimateKcal(seconds, weightKg = profile?.weightKg ?: 70f)
+            val kcal = if (reps == 0) 0 else estimateKcal(seconds, weightKg = profile?.weightKg ?: 70f)
 
             SummaryScreen(
                 exerciseName = exerciseName,

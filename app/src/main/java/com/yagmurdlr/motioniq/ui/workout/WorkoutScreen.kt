@@ -1,5 +1,7 @@
 package com.yagmurdlr.motioniq.ui.workout
 
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Spacer
 import java.util.concurrent.Executors
 import com.yagmurdlr.motioniq.pose.toPose
 import com.yagmurdlr.motioniq.pose.PoseAnalyzer
@@ -106,8 +108,12 @@ fun WorkoutScreen(
             mainExecutor.execute { frameResult = result }
         }
     }
+    val voiceCoach = remember { VoiceCoach(context) }
+    var voiceOn by remember { mutableStateOf(true) }
+
     DisposableEffect(Unit) {
         onDispose {
+            voiceCoach.shutdown()
             analysisExecutor.execute { poseAnalyzer.close() }
             analysisExecutor.shutdown()
         }
@@ -142,8 +148,13 @@ fun WorkoutScreen(
         val repFinished = repCounter.update(exerciseConfig.toCounterAngle(angle), confidence)
         if (repFinished) {
             repCount = repCount + 1
+            voiceCoach.sayRep(repCount)
         }
-        reliability = repCounter.reliability
+        val newReliability = repCounter.reliability
+        if (newReliability == Reliability.LOW && reliability == Reliability.HIGH) {
+            voiceCoach.warnLowConfidence()
+        }
+        reliability = newReliability
         displayAngle = repCounter.smoothedAngle?.let { exerciseConfig.fromCounterAngle(it) }
     }
 
@@ -178,6 +189,17 @@ fun WorkoutScreen(
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium
             )
+            Spacer(modifier = Modifier.weight(1f))
+            TextButton(onClick = {
+                voiceOn = !voiceOn
+                voiceCoach.enabled = voiceOn
+            }) {
+                Text(
+                    if (voiceOn) "🔊 Ses açık" else "🔇 Ses kapalı",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
 
         Box(
@@ -262,7 +284,7 @@ fun WorkoutScreen(
             )
             WorkoutStat(
                 label = exerciseConfig.joint.label,
-                value = displayAngle?.let { "${it.roundToInt()}°" } ?: "–",
+                value = displayAngle?.let { "${it.roundToInt()}${exerciseConfig.joint.unit}" } ?: "–",
                 modifier = Modifier.weight(1f)
             )
             WorkoutStat(
