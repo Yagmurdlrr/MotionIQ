@@ -1,5 +1,10 @@
 package com.yagmurdlr.motioniq.ui.workout
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import com.yagmurdlr.motioniq.pose.Measure
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Spacer
 import java.util.concurrent.Executors
@@ -69,7 +74,7 @@ private val TextMuted = Color(0xFFA3A8C3)
 fun WorkoutScreen(
     exerciseId: String,
     onBack: () -> Unit,
-    onFinish: (Int, Int) -> Unit
+    onFinish: (Int, Int, Int) -> Unit
 ) {
     val exerciseConfig = remember(exerciseId) { configFor(exerciseId) }
 
@@ -145,6 +150,9 @@ fun WorkoutScreen(
 
     val formCoach = remember { exerciseConfig.newFormCoach() }
 
+    var totalFrames by remember { mutableIntStateOf(0) }
+    var reliableFrames by remember { mutableIntStateOf(0) }
+
     var feedback by remember {
         mutableStateOf<String?>(null)
     }
@@ -165,11 +173,14 @@ fun WorkoutScreen(
         if (newReliability == Reliability.LOW && reliability == Reliability.HIGH) {
             voiceCoach.warnLowConfidence()
         }
+        val reliableNow = confidence >= 0.5f && newReliability == Reliability.HIGH
+        totalFrames = totalFrames + 1
+        if (reliableNow) reliableFrames = reliableFrames + 1
         val issue = formCoach?.update(
             value = repCounter.smoothedAngle,
             lean = result.pose.torsoLean(imageAspect),
             repFinished = repFinished,
-            reliable = confidence >= 0.5f && newReliability == Reliability.HIGH,
+            reliable = reliableNow,
             timeMillis = System.currentTimeMillis()
         )
         if (issue != null) {
@@ -320,11 +331,20 @@ fun WorkoutScreen(
                 value = "$repCount",
                 modifier = Modifier.weight(1f)
             )
-            WorkoutStat(
-                label = exerciseConfig.joint.label,
-                value = displayAngle?.let { "${it.roundToInt()}${exerciseConfig.joint.unit}" } ?: "–",
-                modifier = Modifier.weight(1f)
-            )
+            if (exerciseConfig.joint.measure == Measure.DEPTH) {
+                DepthGauge(
+                    value = displayAngle,
+                    downThreshold = exerciseConfig.downThreshold,
+                    upThreshold = exerciseConfig.upThreshold,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                WorkoutStat(
+                    label = exerciseConfig.joint.label,
+                    value = displayAngle?.let { "${it.roundToInt()}${exerciseConfig.joint.unit}" } ?: "–",
+                    modifier = Modifier.weight(1f)
+                )
+            }
             WorkoutStat(
                 label = "Süre",
                 value = formatDuration(elapsedSeconds),
@@ -335,7 +355,8 @@ fun WorkoutScreen(
         Button(
             onClick = {
                 poseAnalyzer.paused = true
-                onFinish(repCount, elapsedSeconds)
+                val percent = if (totalFrames == 0) 0 else (100f * reliableFrames / totalFrames).roundToInt()
+                onFinish(repCount, elapsedSeconds, percent)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -370,6 +391,55 @@ fun WorkoutStat(label: String, value: String, modifier: Modifier = Modifier) {
             fontSize = 30.sp,
             fontWeight = FontWeight.ExtraBold
         )
+    }
+}
+
+@Composable
+fun DepthGauge(value: Float?, downThreshold: Float, upThreshold: Float, modifier: Modifier = Modifier) {
+    val top = upThreshold + 15f
+    val bottom = downThreshold - 20f
+    val fraction = value?.let { ((top - it) / (top - bottom)).coerceIn(0f, 1f) } ?: 0f
+    val target = (top - downThreshold) / (top - bottom)
+    val deepEnough = value != null && value < downThreshold
+    val status = when {
+        value == null -> "–"
+        deepEnough -> "Tam ✓"
+        value < upThreshold -> "İniyor"
+        else -> "Ayakta"
+    }
+    Column(
+        modifier = modifier
+            .background(PanelDark, RoundedCornerShape(16.dp))
+            .padding(14.dp)
+    ) {
+        Text("Derinlik", color = TextMuted, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            status,
+            color = if (deepEnough) ReliableGreen else Color.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .background(Color(0x33FFFFFF), CircleShape)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction)
+                    .background(if (deepEnough) ReliableGreen else Color(0xFFFFD600), CircleShape)
+            )
+            Box(
+                modifier = Modifier
+                    .offset(x = maxWidth * target)
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .background(Color.White)
+            )
+        }
     }
 }
 

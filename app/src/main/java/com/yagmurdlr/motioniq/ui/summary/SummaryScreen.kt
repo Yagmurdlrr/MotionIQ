@@ -1,5 +1,7 @@
 package com.yagmurdlr.motioniq.ui.summary
 
+import androidx.compose.ui.graphics.Color
+import com.yagmurdlr.motioniq.ui.theme.Warning
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -30,6 +32,7 @@ fun SummaryScreen(
     reps: Int,
     durationSeconds: Int,
     kcal: Int,
+    reliability: Int,
     onDone: () -> Unit,
     onAgain: () -> Unit
 ) {
@@ -83,14 +86,22 @@ fun SummaryScreen(
             )
         }
 
-        SummaryStat(
-            "Enerji (tahmini)",
-            "~$kcal kcal",
-            Modifier.fillMaxWidth()
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SummaryStat(
+                "Enerji (tahmini)",
+                "~$kcal kcal",
+                Modifier.weight(1f)
+            )
+            SummaryStat(
+                "Güvenilirlik",
+                "%$reliability",
+                Modifier.weight(1f),
+                valueColor = if (reliability >= 70) ReliableGreen else Warning
+            )
+        }
 
         Text(
-            "Kalori değeri MET yaklaşımıyla hesaplanmış kaba bir tahmindir, tıbbi ölçüm değildir.",
+            "Güvenilirlik, kameranın seni net gördüğü sürenin oranıdır. Kalori değeri MET yaklaşımıyla hesaplanmış kaba bir tahmindir, tıbbi ölçüm değildir.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -119,7 +130,7 @@ fun SummaryScreen(
 }
 
 @Composable
-fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier) {
+fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = Color.Unspecified) {
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
@@ -131,7 +142,7 @@ fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+        Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
     }
 }
 

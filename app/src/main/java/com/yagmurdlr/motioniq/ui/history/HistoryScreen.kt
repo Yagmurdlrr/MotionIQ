@@ -1,5 +1,6 @@
 package com.yagmurdlr.motioniq.ui.history
 
+import com.yagmurdlr.motioniq.ui.theme.ReliableGreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -164,6 +165,14 @@ fun SessionCard(session: SessionEntity, onClick: () -> Unit = {}) {
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentAmber
                 )
+            } else {
+                session.reliability?.let { percent ->
+                    Text(
+                        "📷 %$percent güvenilir",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (percent >= 70) ReliableGreen else Warning
+                    )
+                }
             }
         }
         StatusChip(

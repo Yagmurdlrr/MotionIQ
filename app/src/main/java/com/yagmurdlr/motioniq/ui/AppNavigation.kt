@@ -44,18 +44,19 @@ fun AppNavigation() {
                 onBack = {
                     navController.popBackStack()
                 },
-                onFinish = { reps, seconds ->
-                    navController.navigate("summary/$exerciseId/$reps/$seconds") {
+                onFinish = { reps, seconds, reliability ->
+                    navController.navigate("summary/$exerciseId/$reps/$seconds/$reliability") {
                         popUpTo("main")   // antrenman ekranını geçmişten çıkar
                     }
                 }
             )
         }
 
-        composable("summary/{exerciseId}/{reps}/{seconds}") { backStackEntry ->
+        composable("summary/{exerciseId}/{reps}/{seconds}/{reliability}") { backStackEntry ->
             val exerciseId = backStackEntry.arguments?.getString("exerciseId") ?: "squat"
             val reps = backStackEntry.arguments?.getString("reps")?.toIntOrNull() ?: 0
             val seconds = backStackEntry.arguments?.getString("seconds")?.toIntOrNull() ?: 0
+            val reliability = backStackEntry.arguments?.getString("reliability")?.toIntOrNull() ?: 0
             val exerciseName = exercises.find { it.id == exerciseId }?.name ?: "Egzersiz"
 
             val summaryViewModel: SummaryViewModel = viewModel()
@@ -68,13 +69,14 @@ fun AppNavigation() {
                 reps = reps,
                 durationSeconds = seconds,
                 kcal = kcal,
+                reliability = reliability,
                 onDone = {
-                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal) {
+                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal, reliability) {
                         navController.popBackStack()
                     }
                 },
                 onAgain = {
-                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal) {
+                    summaryViewModel.saveSession(exerciseId, reps, seconds, kcal, reliability) {
                         navController.navigate("workout/$exerciseId") {
                             popUpTo("main")
                         }

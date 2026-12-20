@@ -25,6 +25,7 @@ class SummaryViewModel(application: Application) : AndroidViewModel(application)
         reps: Int,
         durationSeconds: Int,
         kcal: Int,
+        reliability: Int,
         onSaved: () -> Unit
     ) {
         viewModelScope.launch {
@@ -34,7 +35,8 @@ class SummaryViewModel(application: Application) : AndroidViewModel(application)
                     reps = reps,
                     durationSeconds = durationSeconds,
                     kcal = kcal,
-                    timestamp = System.currentTimeMillis()
+                    timestamp = System.currentTimeMillis(),
+                    reliability = reliability
                 )
             )
             onSaved()

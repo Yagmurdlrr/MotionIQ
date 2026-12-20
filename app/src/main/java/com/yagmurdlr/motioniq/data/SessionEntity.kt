@@ -14,5 +14,6 @@ data class SessionEntity(
     val kcal: Int,
     val timestamp: Long,
     @ColumnInfo(defaultValue = "0")
-    val isManual: Boolean = false
+    val isManual: Boolean = false,
+    val reliability: Int? = null
 )
