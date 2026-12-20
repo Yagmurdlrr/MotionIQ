@@ -24,7 +24,8 @@ data class ExerciseConfig(
     val joint: Joint,
     val downThreshold: Float,
     val upThreshold: Float,
-    val inverted: Boolean = false
+    val inverted: Boolean = false,
+    val maxLean: Float = 45f
 ) {
     fun toCounterAngle(angle: Float): Float = if (inverted) 180f - angle else angle
     fun fromCounterAngle(angle: Float): Float = if (inverted) 180f - angle else angle
@@ -32,11 +33,14 @@ data class ExerciseConfig(
     fun newCounter(): ReliableRepCounter =
         if (inverted) ReliableRepCounter(downThreshold = 180f - upThreshold, upThreshold = 180f - downThreshold)
         else ReliableRepCounter(downThreshold = downThreshold, upThreshold = upThreshold)
+
+    fun newFormCoach(): FormCoach? =
+        if (joint.measure == Measure.DEPTH) FormCoach(downThreshold, upThreshold, maxLean) else null
 }
 
 val exerciseConfigs = listOf(
     ExerciseConfig("squat", Joint.THIGH_DEPTH, downThreshold = 60f, upThreshold = 85f),
-    ExerciseConfig("lunge", Joint.THIGH_DEPTH, downThreshold = 60f, upThreshold = 85f)
+    ExerciseConfig("lunge", Joint.THIGH_DEPTH, downThreshold = 60f, upThreshold = 85f, maxLean = 25f)
 )
 
 fun configFor(exerciseId: String): ExerciseConfig =

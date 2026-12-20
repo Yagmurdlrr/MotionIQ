@@ -56,6 +56,7 @@ import com.yagmurdlr.motioniq.pose.Reliability
 import com.yagmurdlr.motioniq.pose.ReliableRepCounter
 import com.yagmurdlr.motioniq.pose.configFor
 import com.yagmurdlr.motioniq.pose.jointAngle
+import com.yagmurdlr.motioniq.pose.torsoLean
 import com.yagmurdlr.motioniq.ui.home.exercises
 import com.yagmurdlr.motioniq.ui.theme.CameraDark
 import kotlinx.coroutines.delay
@@ -142,6 +143,16 @@ fun WorkoutScreen(
         mutableIntStateOf(0)
     }
 
+    val formCoach = remember { exerciseConfig.newFormCoach() }
+
+    var feedback by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var feedbackId by remember {
+        mutableIntStateOf(0)
+    }
+
     LaunchedEffect(frameResult) {
         val result = frameResult ?: return@LaunchedEffect
         val (angle, confidence) = result.pose.jointAngle(exerciseConfig.joint, imageAspect)
@@ -154,8 +165,27 @@ fun WorkoutScreen(
         if (newReliability == Reliability.LOW && reliability == Reliability.HIGH) {
             voiceCoach.warnLowConfidence()
         }
+        val issue = formCoach?.update(
+            value = repCounter.smoothedAngle,
+            lean = result.pose.torsoLean(imageAspect),
+            repFinished = repFinished,
+            reliable = confidence >= 0.5f && newReliability == Reliability.HIGH,
+            timeMillis = System.currentTimeMillis()
+        )
+        if (issue != null) {
+            feedback = issue.message
+            feedbackId = feedbackId + 1
+            voiceCoach.sayFeedback(issue.message)
+        }
         reliability = newReliability
         displayAngle = repCounter.smoothedAngle?.let { exerciseConfig.fromCounterAngle(it) }
+    }
+
+    LaunchedEffect(feedbackId) {
+        if (feedback != null) {
+            delay(2500)
+            feedback = null
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -241,6 +271,14 @@ fun WorkoutScreen(
                             .align(Alignment.TopCenter)
                             .padding(12.dp)
                     )
+                    feedback?.let { message ->
+                        FeedbackBanner(
+                            message = message,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 64.dp)
+                        )
+                    }
                     Text(
                         "${result.fps.roundToInt()} FPS",
                         color = Color.White,
@@ -339,6 +377,20 @@ fun formatDuration(totalSeconds: Int): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "$minutes:" + seconds.toString().padStart(2, '0')
+}
+
+@Composable
+fun FeedbackBanner(message: String, modifier: Modifier = Modifier) {
+    Text(
+        text = message,
+        color = Color.White,
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .background(Color(0xE6F59E0B), CircleShape)
+            .padding(horizontal = 18.dp, vertical = 10.dp)
+    )
 }
 
 @Composable
